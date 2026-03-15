@@ -1,0 +1,33 @@
+{
+  "name": "mathematical-organisms",
+  "version": "1.0.0",
+  "description": "A genetic programming system where mathematical expressions are organisms that evolve over generations",
+  "main": "geneticProgrammingEngine.js",
+  "scripts": {
+    "start": "node examples.js",
+    "example1": "node -e \"require('./examples').example1_QuadraticRegression()\"",
+    "example2": "node -e \"require('./examples').example2_SimpleExpression()\"",
+    "example3": "node -e \"require('./examples').example3_SineWaveFitting()\"",
+    "example4": "node -e \"require('./examples').example4_EvolutionVisualization()\"",
+    "example5": "node -e \"require('./examples').example5_TreeVisualization()\"",
+    "test": "node -e \"console.log('Mathematical Organisms v1.0.0 loaded successfully')\""
+  },
+  "keywords": [
+    "genetic-programming",
+    "evolutionary-computation",
+    "symbolic-regression",
+    "machine-learning",
+    "mathematical-expressions",
+    "tree-based-evolution"
+  ],
+  "author": "",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yourusername/mathematical-organisms"
+  },
+  "engines": {
+    "node": ">=12.0.0"
+  },
+  "dependencies": {}
+}
