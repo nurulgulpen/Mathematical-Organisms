@@ -1,0 +1,1037 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mathematical Organisms - Interactive Simulator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        header p {
+            font-size: 1.1em;
+            opacity: 0.95;
+        }
+
+        .content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            padding: 30px;
+        }
+
+        @media (max-width: 1024px) {
+            .content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .section {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 15px;
+            border: 2px solid #e9ecef;
+        }
+
+        .section h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.3em;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .control-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #495057;
+            font-size: 0.95em;
+        }
+
+        input[type="number"],
+        input[type="range"],
+        select {
+            width: 100%;
+            padding: 10px 15px;
+            border: 2px solid #dee2e6;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+
+        input[type="number"]:focus,
+        input[type="range"]:focus,
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .slider-container {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .slider-container input[type="range"] {
+            width: 100%;
+        }
+
+        .slider-value {
+            min-width: 60px;
+            text-align: right;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .button-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .button-group button {
+            margin-top: 0;
+        }
+
+        .button-group button.secondary {
+            background: #6c757d;
+        }
+
+        .preset-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .preset-buttons button {
+            margin-top: 0;
+            padding: 10px 15px;
+            font-size: 0.9em;
+        }
+
+        .progress-section {
+            margin-top: 30px;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+            display: none;
+        }
+
+        .progress-section.active {
+            display: block;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 30px;
+            background: #e9ecef;
+            border-radius: 15px;
+            overflow: hidden;
+            margin-bottom: 15px;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            transition: width 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 0.8em;
+        }
+
+        .generation-info {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .stat-box {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+
+        .stat-label {
+            font-size: 0.85em;
+            color: #6c757d;
+            margin-bottom: 5px;
+        }
+
+        .stat-value {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .results-section {
+            margin-top: 30px;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+            display: none;
+            border-left: 4px solid #28a745;
+        }
+
+        .results-section.active {
+            display: block;
+        }
+
+        .expression-display {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            border: 2px solid #dee2e6;
+            font-family: 'Monaco', 'Courier New', monospace;
+            word-break: break-all;
+        }
+
+        .expression-label {
+            font-size: 0.85em;
+            color: #6c757d;
+            margin-bottom: 5px;
+        }
+
+        .expression-text {
+            font-size: 1.1em;
+            color: #333;
+        }
+
+        .fitness-metrics {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .metric {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid #dee2e6;
+        }
+
+        .metric-label {
+            font-size: 0.85em;
+            color: #6c757d;
+            margin-bottom: 5px;
+        }
+
+        .metric-value {
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .chart {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid #dee2e6;
+            margin-top: 15px;
+        }
+
+        .chart-title {
+            margin-bottom: 15px;
+            font-weight: bold;
+            color: #495057;
+        }
+
+        .chart-bars {
+            display: flex;
+            align-items: flex-end;
+            gap: 3px;
+            height: 150px;
+        }
+
+        .chart-bar {
+            flex: 1;
+            background: linear-gradient(180deg, #667eea 0%, #764ba2 100%);
+            border-radius: 4px 4px 0 0;
+            transition: opacity 0.3s;
+            cursor: pointer;
+        }
+
+        .chart-bar:hover {
+            opacity: 0.8;
+        }
+
+        .tree-display {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid #dee2e6;
+            margin-top: 15px;
+            font-family: 'Monaco', 'Courier New', monospace;
+            font-size: 0.9em;
+            line-height: 1.6;
+            white-space: pre;
+            overflow-x: auto;
+            color: #333;
+        }
+
+        .status-message {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            display: none;
+            font-weight: 500;
+        }
+
+        .status-message.active {
+            display: block;
+        }
+
+        .status-message.info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+
+        .status-message.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .status-message.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .tab-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .tab-buttons button {
+            padding: 10px;
+            font-size: 0.9em;
+            margin-top: 0;
+            background: #e9ecef;
+            color: #333;
+        }
+
+        .tab-buttons button.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .tab-content {
+            margin-top: 15px;
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            background: #f8f9fa;
+            border-top: 1px solid #dee2e6;
+            color: #6c757d;
+            font-size: 0.9em;
+        }
+
+        .emoji {
+            font-size: 1.2em;
+            margin-right: 8px;
+        }
+
+        .info-box {
+            background: #e7f3ff;
+            border-left: 4px solid #667eea;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            font-size: 0.95em;
+            color: #004085;
+        }
+
+        .info-box strong {
+            color: #667eea;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🧬 Mathematical Organisms</h1>
+            <p>Interactive Genetic Programming Simulator</p>
+        </header>
+
+        <div class="content">
+            <!-- LEFT PANEL: CONFIGURATION -->
+            <div>
+                <div class="section">
+                    <h2><span class="emoji">⚙️</span>Configuration</h2>
+
+                    <div class="control-group">
+                        <label>Preset Configuration</label>
+                        <div class="preset-buttons">
+                            <button onclick="loadPreset('quick')">⚡ Quick Test</button>
+                            <button onclick="loadPreset('balanced')">⚖️ Balanced</button>
+                            <button onclick="loadPreset('thorough')">🔬 Thorough</button>
+                            <button onclick="loadPreset('simple')">✨ Simplicity</button>
+                        </div>
+                    </div>
+
+                    <div class="control-group">
+                        <label for="targetFunction">Target Function</label>
+                        <select id="targetFunction" onchange="updateDescription()">
+                            <option value="x2">y = x²</option>
+                            <option value="x3">y = x³</option>
+                            <option value="sin">y = sin(x)</option>
+                            <option value="cos">y = cos(x)</option>
+                            <option value="exp">y = e^x</option>
+                            <option value="sqrt">y = √|x|</option>
+                            <option value="abs">y = |x|</option>
+                            <option value="poly">y = x² + 2x + 1</option>
+                            <option value="sincos">y = sin(x) * cos(x)</option>
+                        </select>
+                    </div>
+
+                    <div class="info-box" id="funcDescription">
+                        Quadratic function - <strong>Easy to fit</strong>
+                    </div>
+
+                    <div class="control-group">
+                        <label for="popSize">
+                            Population Size
+                            <span class="slider-value" id="popDisplay">50</span>
+                        </label>
+                        <div class="slider-container">
+                            <input type="range" id="popSize" min="10" max="500" value="50" 
+                                   oninput="updateDisplay('popSize', 'popDisplay')">
+                        </div>
+                    </div>
+
+                    <div class="control-group">
+                        <label for="generations">
+                            Generations
+                            <span class="slider-value" id="genDisplay">100</span>
+                        </label>
+                        <div class="slider-container">
+                            <input type="range" id="generations" min="10" max="500" value="100" 
+                                   oninput="updateDisplay('generations', 'genDisplay')">
+                        </div>
+                    </div>
+
+                    <div class="control-group">
+                        <label for="mutationRate">
+                            Mutation Rate
+                            <span class="slider-value" id="mutDisplay">0.50</span>
+                        </label>
+                        <div class="slider-container">
+                            <input type="range" id="mutationRate" min="0.1" max="0.9" step="0.1" 
+                                   value="0.5" oninput="updateDisplay('mutationRate', 'mutDisplay', true)">
+                        </div>
+                    </div>
+
+                    <div class="control-group">
+                        <label for="maxDepth">
+                            Max Tree Depth
+                            <span class="slider-value" id="depthDisplay">5</span>
+                        </label>
+                        <div class="slider-container">
+                            <input type="range" id="maxDepth" min="2" max="8" value="5" 
+                                   oninput="updateDisplay('maxDepth', 'depthDisplay')">
+                        </div>
+                    </div>
+
+                    <div class="button-group">
+                        <button onclick="startEvolution()">▶️ Start Evolution</button>
+                        <button class="secondary" onclick="resetAll()">↻ Reset</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RIGHT PANEL: PROGRESS & RESULTS -->
+            <div>
+                <div class="progress-section" id="progressSection">
+                    <h2><span class="emoji">🧬</span>Evolution Progress</h2>
+                    
+                    <div class="generation-info" id="generationInfo">
+                        <div class="stat-box">
+                            <div class="stat-label">Current Generation</div>
+                            <div class="stat-value" id="currentGen">0</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-label">Best Fitness</div>
+                            <div class="stat-value" id="bestFitness">0.0000</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-label">Average Fitness</div>
+                            <div class="stat-value" id="avgFitness">0.0000</div>
+                        </div>
+                    </div>
+
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progressFill" style="width: 0%">0%</div>
+                    </div>
+                </div>
+
+                <div class="results-section" id="resultsSection">
+                    <h2><span class="emoji">🏆</span>Results</h2>
+
+                    <div class="status-message success active" id="successMessage">
+                        ✓ Evolution Complete!
+                    </div>
+
+                    <div>
+                        <div class="expression-label">Best Expression Found</div>
+                        <div class="expression-display" id="expressionInfix">x</div>
+                    </div>
+
+                    <div>
+                        <div class="expression-label">LaTeX Notation</div>
+                        <div class="expression-display" id="expressionLatex">x</div>
+                    </div>
+
+                    <div class="fitness-metrics">
+                        <div class="metric">
+                            <div class="metric-label">Fitness Score</div>
+                            <div class="metric-value" id="finalFitness">0.0000</div>
+                        </div>
+                        <div class="metric">
+                            <div class="metric-label">R² Value</div>
+                            <div class="metric-value" id="rSquared">0.0000</div>
+                        </div>
+                        <div class="metric">
+                            <div class="metric-label">Node Count</div>
+                            <div class="metric-value" id="nodeCount">0</div>
+                        </div>
+                        <div class="metric">
+                            <div class="metric-label">Tree Depth</div>
+                            <div class="metric-value" id="treeDepth">0</div>
+                        </div>
+                    </div>
+
+                    <div class="tab-buttons">
+                        <button class="active" onclick="showTab('chart')">📈 Chart</button>
+                        <button onclick="showTab('tree')">🌳 Tree</button>
+                        <button onclick="showTab('copy')">📋 Copy</button>
+                    </div>
+
+                    <div class="tab-content active" id="chartTab">
+                        <div class="chart">
+                            <div class="chart-title">Fitness Over Generations</div>
+                            <div class="chart-bars" id="chartBars"></div>
+                        </div>
+                    </div>
+
+                    <div class="tab-content" id="treeTab">
+                        <div class="tree-display" id="treeDisplay">Loading...</div>
+                    </div>
+
+                    <div class="tab-content" id="copyTab">
+                        <div style="background: #f8f9fa; padding: 15px; border-radius: 8px;">
+                            <p style="margin-bottom: 10px; color: #6c757d;"><strong>Select and copy:</strong></p>
+                            <input type="text" id="copyInfix" readonly style="margin-bottom: 10px;">
+                            <button onclick="copyToClipboard('copyInfix')" style="margin-top: 0;">Copy Infix</button>
+                            <input type="text" id="copyLatex" readonly style="margin: 10px 0;">
+                            <button onclick="copyToClipboard('copyLatex')" style="margin-top: 0;">Copy LaTeX</button>
+                        </div>
+                    </div>
+
+                    <div class="button-group" style="margin-top: 20px;">
+                        <button onclick="startEvolution()">▶️ Run Again</button>
+                        <button class="secondary" onclick="resetAll()">↻ Reset</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <p>🧬 Mathematical Organisms v1.0 | Genetic Programming Evolution Simulator</p>
+            <p style="margin-top: 10px; opacity: 0.7;">No servers, no dependencies - pure JavaScript evolution!</p>
+        </footer>
+    </div>
+
+    <script>
+        // Genetic Programming Engine (simplified version for browser)
+        
+        class Node {
+            constructor(type, value = null, left = null, right = null) {
+                this.type = type;
+                this.value = value;
+                this.left = left;
+                this.right = right;
+            }
+
+            clone() {
+                let leftClone = null;
+                let rightClone = null;
+                if (this.left) leftClone = this.left.clone();
+                if (this.right) rightClone = this.right.clone();
+                return new Node(this.type, this.value, leftClone, rightClone);
+            }
+
+            getAllNodes() {
+                const nodes = [this];
+                if (this.left) nodes.push(...this.left.getAllNodes());
+                if (this.right) nodes.push(...this.right.getAllNodes());
+                return nodes;
+            }
+
+            getRandomNode() {
+                const nodes = this.getAllNodes();
+                return nodes[Math.floor(Math.random() * nodes.length)];
+            }
+        }
+
+        // Global state
+        let config = {
+            populationSize: 50,
+            generations: 100,
+            mutationRate: 0.5,
+            maxDepth: 5,
+            targetFunction: null,
+            fitnessHistory: []
+        };
+
+        let evolutionRunning = false;
+        let population = [];
+
+        // Utility functions
+        function updateDisplay(inputId, displayId, isFloat = false) {
+            const value = document.getElementById(inputId).value;
+            const display = isFloat ? parseFloat(value).toFixed(2) : value;
+            document.getElementById(displayId).textContent = display;
+        }
+
+        function updateDescription() {
+            const descriptions = {
+                x2: "Quadratic function - <strong>Easy to fit</strong>",
+                x3: "Cubic function - <strong>Easy to fit</strong>",
+                sin: "Sine function - <strong>Medium difficulty</strong>",
+                cos: "Cosine function - <strong>Medium difficulty</strong>",
+                exp: "Exponential function - <strong>Hard to fit</strong>",
+                sqrt: "Square root function - <strong>Hard to fit</strong>",
+                abs: "Absolute value - <strong>Easy to fit</strong>",
+                poly: "Polynomial - <strong>Easy to fit</strong>",
+                sincos: "Product of trig - <strong>Very hard to fit</strong>"
+            };
+            document.getElementById('funcDescription').innerHTML = descriptions[document.getElementById('targetFunction').value];
+        }
+
+        function loadPreset(preset) {
+            const presets = {
+                quick: { populationSize: 30, generations: 30, mutationRate: 0.5, maxDepth: 4 },
+                balanced: { populationSize: 50, generations: 100, mutationRate: 0.5, maxDepth: 5 },
+                thorough: { populationSize: 100, generations: 200, mutationRate: 0.5, maxDepth: 6 },
+                simple: { populationSize: 40, generations: 80, mutationRate: 0.4, maxDepth: 3 }
+            };
+
+            const p = presets[preset];
+            document.getElementById('popSize').value = p.populationSize;
+            document.getElementById('generations').value = p.generations;
+            document.getElementById('mutationRate').value = p.mutationRate;
+            document.getElementById('maxDepth').value = p.maxDepth;
+
+            updateDisplay('popSize', 'popDisplay');
+            updateDisplay('generations', 'genDisplay');
+            updateDisplay('mutationRate', 'mutDisplay', true);
+            updateDisplay('maxDepth', 'depthDisplay');
+        }
+
+        function getTargetFunction() {
+            const func = document.getElementById('targetFunction').value;
+            const functions = {
+                x2: x => x * x,
+                x3: x => x * x * x,
+                sin: x => Math.sin(x),
+                cos: x => Math.cos(x),
+                exp: x => Math.exp(x / 5),
+                sqrt: x => Math.sqrt(Math.abs(x)),
+                abs: x => Math.abs(x),
+                poly: x => x * x + 2 * x + 1,
+                sincos: x => Math.sin(x) * Math.cos(x)
+            };
+            return functions[func];
+        }
+
+        function evaluate(node, x) {
+            if (node.type === 'constant') return node.value;
+            if (node.type === 'variable') return x;
+            if (node.type === 'operator') {
+                const left = evaluate(node.left, x);
+                const right = node.right ? evaluate(node.right, x) : 0;
+                
+                const maxVal = 1e10;
+                const clamp = (v) => {
+                    if (!isFinite(v)) return maxVal;
+                    return Math.max(-maxVal, Math.min(maxVal, v));
+                };
+
+                switch(node.value) {
+                    case '+': return clamp(left + right);
+                    case '-': return clamp(left - right);
+                    case '*': return clamp(left * right);
+                    case '/': return clamp(Math.abs(right) < 1e-10 ? maxVal : left / right);
+                    case '^': return clamp(Math.pow(left, right));
+                    case 'sin': return Math.sin(left);
+                    case 'cos': return Math.cos(left);
+                    case 'sqrt': return left < 0 ? 0 : Math.sqrt(left);
+                    case 'abs': return Math.abs(left);
+                }
+            }
+            return 0;
+        }
+
+        function calculateMSE(expr, targetFn) {
+            let sum = 0;
+            for (let x = -5; x <= 5; x += 0.5) {
+                const pred = evaluate(expr, x);
+                const target = targetFn(x);
+                const error = pred - target;
+                sum += error * error;
+            }
+            return sum / 21;
+        }
+
+        function calculateRSquared(expr, targetFn) {
+            const points = [];
+            const targets = [];
+            for (let x = -5; x <= 5; x += 0.5) {
+                points.push(evaluate(expr, x));
+                targets.push(targetFn(x));
+            }
+            const mean = targets.reduce((a, b) => a + b) / targets.length;
+            const ssRes = targets.reduce((sum, t, i) => sum + Math.pow(t - points[i], 2), 0);
+            const ssTot = targets.reduce((sum, t) => sum + Math.pow(t - mean, 2), 0);
+            if (ssTot === 0) return ssRes === 0 ? 1 : 0;
+            return 1 - (ssRes / ssTot);
+        }
+
+        function countNodes(node) {
+            if (!node) return 0;
+            return 1 + countNodes(node.left) + countNodes(node.right);
+        }
+
+        function getDepth(node) {
+            if (!node) return 0;
+            return 1 + Math.max(getDepth(node.left), getDepth(node.right));
+        }
+
+        function generateRandom(maxDepth, currentDepth = 0) {
+            if (currentDepth >= maxDepth || Math.random() < 0.4) {
+                if (Math.random() < 0.5) {
+                    return new Node('constant', Math.random() * 10 - 5);
+                } else {
+                    return new Node('variable', 'x');
+                }
+            }
+
+            const ops = ['+', '-', '*', '/', '^', 'sin', 'cos', 'sqrt', 'abs'];
+            const op = ops[Math.floor(Math.random() * ops.length)];
+            const left = generateRandom(maxDepth, currentDepth + 1);
+            const right = ['sin', 'cos', 'sqrt', 'abs'].includes(op) ? null : generateRandom(maxDepth, currentDepth + 1);
+
+            return new Node('operator', op, left, right);
+        }
+
+        function mutate(expr) {
+            const expr2 = expr.clone();
+            const node = expr2.getRandomNode();
+            
+            if (Math.random() < 0.5) {
+                // Subtree replacement
+                const newNode = generateRandom(config.maxDepth);
+                const allNodes = expr2.getAllNodes();
+                const idx = allNodes.indexOf(node);
+                if (idx > 0) {
+                    const parent = allNodes[Math.floor(Math.random() * (idx + 1))];
+                    if (parent.left === node) parent.left = newNode;
+                    else if (parent.right === node) parent.right = newNode;
+                }
+            } else if (node.type === 'constant') {
+                // Adjust constant
+                node.value += (Math.random() - 0.5) * 2;
+            }
+            
+            return expr2;
+        }
+
+        async function startEvolution() {
+            if (evolutionRunning) return;
+
+            evolutionRunning = true;
+            config.populationSize = parseInt(document.getElementById('popSize').value);
+            config.generations = parseInt(document.getElementById('generations').value);
+            config.mutationRate = parseFloat(document.getElementById('mutationRate').value);
+            config.maxDepth = parseInt(document.getElementById('maxDepth').value);
+            config.targetFunction = getTargetFunction();
+            config.fitnessHistory = [];
+
+            // Initialize population
+            population = [];
+            for (let i = 0; i < config.populationSize; i++) {
+                population.push(generateRandom(config.maxDepth));
+            }
+
+            // Show progress section
+            document.getElementById('progressSection').classList.add('active');
+            document.getElementById('resultsSection').classList.remove('active');
+
+            // Evolution loop
+            for (let gen = 0; gen < config.generations; gen++) {
+                // Evaluate fitness
+                const evaluated = population.map(expr => ({
+                    expr,
+                    mse: calculateMSE(expr, config.targetFunction),
+                    rSquared: calculateRSquared(expr, config.targetFunction)
+                }));
+
+                const fitnesses = evaluated.map(e => Math.max(0, e.rSquared - 0.1 * countNodes(e.expr)));
+                const bestFitness = Math.max(...fitnesses);
+                const avgFitness = fitnesses.reduce((a, b) => a + b) / fitnesses.length;
+
+                config.fitnessHistory.push(bestFitness);
+
+                // Update display
+                document.getElementById('currentGen').textContent = gen + 1;
+                document.getElementById('bestFitness').textContent = bestFitness.toFixed(4);
+                document.getElementById('avgFitness').textContent = avgFitness.toFixed(4);
+                
+                const progress = ((gen + 1) / config.generations) * 100;
+                const progressFill = document.getElementById('progressFill');
+                progressFill.style.width = progress + '%';
+                progressFill.textContent = Math.round(progress) + '%';
+
+                // Selection and reproduction
+                const newPopulation = [];
+                for (let i = 0; i < config.populationSize; i++) {
+                    const parent = evaluated[Math.floor(Math.random() * config.populationSize)];
+                    let child = parent.expr.clone();
+
+                    if (Math.random() < config.mutationRate) {
+                        child = mutate(child);
+                    }
+
+                    newPopulation.push(child);
+                }
+                population = newPopulation;
+
+                // Allow UI to update
+                await new Promise(resolve => setTimeout(resolve, 50));
+            }
+
+            // Show results
+            showResults();
+            evolutionRunning = false;
+        }
+
+        function showResults() {
+            const evaluated = population.map(expr => ({
+                expr,
+                mse: calculateMSE(expr, config.targetFunction),
+                rSquared: calculateRSquared(expr, config.targetFunction)
+            }));
+
+            const best = evaluated.reduce((best, current) => {
+                const bestScore = Math.max(0, best.rSquared - 0.1 * countNodes(best.expr));
+                const currentScore = Math.max(0, current.rSquared - 0.1 * countNodes(current.expr));
+                return currentScore > bestScore ? current : best;
+            });
+
+            // Update results display
+            document.getElementById('resultsSection').classList.add('active');
+            document.getElementById('finalFitness').textContent = Math.max(0, best.rSquared - 0.1 * countNodes(best.expr)).toFixed(6);
+            document.getElementById('rSquared').textContent = best.rSquared.toFixed(6);
+            document.getElementById('nodeCount').textContent = countNodes(best.expr);
+            document.getElementById('treeDepth').textContent = getDepth(best.expr);
+
+            const infix = exprToString(best.expr);
+            const latex = exprToLatex(best.expr);
+
+            document.getElementById('expressionInfix').textContent = infix;
+            document.getElementById('expressionLatex').textContent = latex;
+            document.getElementById('copyInfix').value = infix;
+            document.getElementById('copyLatex').value = latex;
+
+            // Update chart
+            updateChart();
+
+            // Update tree
+            document.getElementById('treeDisplay').textContent = exprToASCII(best.expr);
+        }
+
+        function exprToString(node) {
+            if (!node) return '';
+            if (node.type === 'constant') return node.value.toFixed(2);
+            if (node.type === 'variable') return node.value;
+            const left = exprToString(node.left);
+            const right = exprToString(node.right);
+            if (['sin', 'cos', 'sqrt', 'abs'].includes(node.value)) {
+                return `${node.value}(${left})`;
+            }
+            return `(${left} ${node.value} ${right})`;
+        }
+
+        function exprToLatex(node) {
+            if (!node) return '';
+            if (node.type === 'constant') return node.value.toFixed(2);
+            if (node.type === 'variable') return node.value;
+            const left = exprToLatex(node.left);
+            const right = exprToLatex(node.right);
+            
+            switch(node.value) {
+                case '+': return `${left} + ${right}`;
+                case '-': return `${left} - ${right}`;
+                case '*': return `${left} \\cdot ${right}`;
+                case '/': return `\\frac{${left}}{${right}}`;
+                case '^': return `{${left}}^{${right}}`;
+                default: return `\\${node.value}(${left})`;
+            }
+        }
+
+        function exprToASCII(node, prefix = '', isLeft = null) {
+            if (!node) return '';
+            let result = '';
+            
+            if (prefix === '') {
+                result += node.type + '(' + (node.value || '') + ')\n';
+            } else {
+                result += prefix + (isLeft !== null ? (isLeft ? '├── ' : '└── ') : '') + 
+                         node.type + '(' + (node.value || '') + ')\n';
+            }
+            
+            if (node.left || node.right) {
+                if (node.left) {
+                    const ext = isLeft !== null ? (isLeft ? '│   ' : '    ') : '';
+                    result += exprToASCII(node.left, prefix + ext, true);
+                }
+                if (node.right) {
+                    const ext = isLeft !== null ? (isLeft ? '│   ' : '    ') : '';
+                    result += exprToASCII(node.right, prefix + ext, false);
+                }
+            }
+            
+            return result;
+        }
+
+        function updateChart() {
+            const maxVal = Math.max(...config.fitnessHistory, 0.1);
+            const chartBars = document.getElementById('chartBars');
+            chartBars.innerHTML = '';
+
+            const step = Math.ceil(config.fitnessHistory.length / 50);
+            for (let i = 0; i < config.fitnessHistory.length; i += step) {
+                const bar = document.createElement('div');
+                bar.className = 'chart-bar';
+                bar.style.height = ((config.fitnessHistory[i] / maxVal) * 100) + '%';
+                chartBars.appendChild(bar);
+            }
+        }
+
+        function showTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-buttons button').forEach(b => b.classList.remove('active'));
+            
+            document.getElementById(tabName + 'Tab').classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        function copyToClipboard(elementId) {
+            const element = document.getElementById(elementId);
+            element.select();
+            document.execCommand('copy');
+            alert('Copied to clipboard!');
+        }
+
+        function resetAll() {
+            evolutionRunning = false;
+            document.getElementById('progressSection').classList.remove('active');
+            document.getElementById('resultsSection').classList.remove('active');
+            document.getElementById('currentGen').textContent = '0';
+            document.getElementById('bestFitness').textContent = '0.0000';
+            document.getElementById('avgFitness').textContent = '0.0000';
+            document.getElementById('progressFill').style.width = '0%';
+            document.getElementById('progressFill').textContent = '0%';
+            population = [];
+            config.fitnessHistory = [];
+        }
+
+        // Initialize
+        updateDescription();
+    </script>
+</body>
+</html>
